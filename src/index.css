@@ -1,0 +1,170 @@
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f8f9fa;
+  --bg-surface: #ffffff;
+  --bg-panel: #f3f4f6;
+  --bg-activity: #eceef1;
+  --bg-hover: #e9ecf0;
+  --bg-selected: #e3e9f4;
+  --border-default: #d9dde3;
+  --border-subtle: #e5e7eb;
+  --text-primary: #181a1f;
+  --text-secondary: #4a515d;
+  --text-muted: #68707d;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-subtle: #eaf0fd;
+  --status-success: #15803d;
+  --status-success-bg: #eef7f1;
+  --status-warning: #b45309;
+  --status-warning-bg: #fdf5e8;
+  --status-error: #b91c1c;
+  --status-error-bg: #fdeded;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.dark {
+  --bg-canvas: #181818;
+  --bg-surface: #1e1e1e;
+  --bg-panel: #252526;
+  --bg-activity: #1c1c1d;
+  --bg-hover: #2d2d30;
+  --bg-selected: #263348;
+  --border-default: #333336;
+  --border-subtle: #2a2a2d;
+  --text-primary: #e4e4e7;
+  --text-secondary: #b4b6bd;
+  --text-muted: #8b8f98;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-fg: #ffffff;
+  --accent-subtle: #1e2d44;
+  --status-success: #4ade80;
+  --status-success-bg: #17281e;
+  --status-warning: #fbbf24;
+  --status-warning-bg: #2a2315;
+  --status-error: #f87171;
+  --status-error-bg: #2c1919;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border-default);
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: var(--accent);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp subtle scrollbars aligned with VS Code aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+/* Markdown prose inside analysis and hints */
+.ide-prose {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+.ide-prose p {
+  margin: 0 0 0.65rem;
+}
+.ide-prose ul,
+.ide-prose ol {
+  margin: 0.35rem 0 0.7rem;
+  padding-left: 1.35rem;
+}
+.ide-prose li {
+  margin: 0.2rem 0;
+}
+.ide-prose code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+.ide-prose pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: 0.65rem 0.75rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.ide-prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "DSA Mentor AI",
+  "description": "IDE-style data structures and algorithms problem-solving workspace with multi-language code generation, complexity analysis, dry-run tracing, code review diffs, progressive hints, and sandboxed execution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile and Settings",
+      "description": "Private user account metadata and IDE preferences, readable and writable only by the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["system", "light", "dark"]
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "enum": ["python", "java", "cpp", "javascript"]
+        },
+        "editorFontSize": {
+          "type": "integer"
+        },
+        "runnerTimeoutMs": {
+          "type": "integer"
+        },
+        "runnerMemoryMb": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "theme",
+        "defaultLanguage",
+        "editorFontSize",
+        "runnerTimeoutMs",
+        "runnerMemoryMb",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProblemAnalysis": {
+      "title": "Problem Analysis Record",
+      "description": "A user's analyzed DSA problem, saved flag, personal notes, active code draft, and structured Gemini analysis payload.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["LeetCode", "GeeksforGeeks", "Custom"]
+        },
+        "problemUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "problemText": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "language": {
+          "type": "string",
+          "enum": ["python", "java", "cpp", "javascript"]
+        },
+        "saved": {
+          "type": "boolean"
+        },
+        "topics": {
+          "type": "array",
+          "description": "Identified DSA topic names, bounded to at most 15 entries."
+        },
+        "optimalTimeComplexity": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "optimalSpaceComplexity": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "activeCode": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "analysisData": {
+          "type": "object",
+          "description": "Structured DSA analysis returned by Gemini."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "platform",
+        "problemUrl",
+        "problemText",
+        "language",
+        "saved",
+        "topics",
+        "optimalTimeComplexity",
+        "optimalSpaceComplexity",
+        "notes",
+        "activeCode",
+        "analysisData",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profile and workspace settings (owner-only read/write)."
+    },
+    "/users/{userId}/analyses/{analysisId}": {
+      "schema": { "$ref": "ProblemAnalysis" },
+      "description": "User's DSA problem analyses, saved items, notes, and history entries."
+    }
+  }
+}

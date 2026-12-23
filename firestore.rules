@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTheme(val) {
+      return val is string && (val == 'system' || val == 'light' || val == 'dark');
+    }
+
+    function isValidLanguage(val) {
+      return val is string && (val == 'python' || val == 'java' || val == 'cpp' || val == 'javascript');
+    }
+
+    function isValidPlatform(val) {
+      return val is string && (val == 'LeetCode' || val == 'GeeksforGeeks' || val == 'Custom');
+    }
+
+    function isValidTopicsList(list) {
+      return list is list && list.size() <= 15 && (list.size() == 0 || (list[0] is string && list[0].size() <= 60));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'theme',
+          'defaultLanguage',
+          'editorFontSize',
+          'runnerTimeoutMs',
+          'runnerMemoryMb',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'theme',
+          'defaultLanguage',
+          'editorFontSize',
+          'runnerTimeoutMs',
+          'runnerMemoryMb',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 254
+        && data.photoURL is string && data.photoURL.size() <= 1024
+        && isValidTheme(data.theme)
+        && isValidLanguage(data.defaultLanguage)
+        && data.editorFontSize is int && data.editorFontSize >= 11 && data.editorFontSize <= 22
+        && data.runnerTimeoutMs is int && data.runnerTimeoutMs >= 1000 && data.runnerTimeoutMs <= 10000
+        && data.runnerMemoryMb is int && data.runnerMemoryMb >= 64 && data.runnerMemoryMb <= 512
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProblemAnalysis(data, userId, analysisId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'platform',
+          'problemUrl',
+          'problemText',
+          'language',
+          'saved',
+          'topics',
+          'optimalTimeComplexity',
+          'optimalSpaceComplexity',
+          'notes',
+          'activeCode',
+          'analysisData',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'platform',
+          'problemUrl',
+          'problemText',
+          'language',
+          'saved',
+          'topics',
+          'optimalTimeComplexity',
+          'optimalSpaceComplexity',
+          'notes',
+          'activeCode',
+          'analysisData',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string && data.id == analysisId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidPlatform(data.platform)
+        && data.problemUrl is string && data.problemUrl.size() <= 500
+        && data.problemText is string && data.problemText.size() >= 1 && data.problemText.size() <= 20000
+        && isValidLanguage(data.language)
+        && data.saved is bool
+        && isValidTopicsList(data.topics)
+        && data.optimalTimeComplexity is string && data.optimalTimeComplexity.size() <= 120
+        && data.optimalSpaceComplexity is string && data.optimalSpaceComplexity.size() <= 120
+        && data.notes is string && data.notes.size() <= 10000
+        && data.activeCode is string && data.activeCode.size() <= 25000
+        && data.analysisData is map && data.analysisData.keys().size() <= 25
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // PII isolation: strictly owner-only read; no list query allowed
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'theme',
+            'defaultLanguage',
+            'editorFontSize',
+            'runnerTimeoutMs',
+            'runnerMemoryMb',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'photoURL',
+            'email',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      match /analyses/{analysisId} {
+        allow get: if isValidId(userId) && isValidId(analysisId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isOwner(userId)
+          && isValidProblemAnalysis(incoming(), userId, analysisId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isOwner(userId)
+          && isValidProblemAnalysis(incoming(), userId, analysisId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['saved', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['activeCode', 'language', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'saved', 'notes', 'activeCode', 'language', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(analysisId) && isOwner(userId);
+      }
+    }
+  }
+}
